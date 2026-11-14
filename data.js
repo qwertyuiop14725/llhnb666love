@@ -46,12 +46,12 @@ var projects = [
     url: "https://hkllhnb666.pages.dev/"
   },
   {
-    name: "名人堂",
-    desc: "名人堂的展示页。",
-    tags: ["展示", "名人堂"],
-    icon: "trophy",
-    color: "#f5a623",
-    url: "https://plcdatoullh.pages.dev/"
+    name: "聊天室",
+    desc: "在线聊天室，进来就能聊。",
+    tags: ["聊天室", "聊天", "交流"],
+    icon: "terminal",
+    color: "#22c55e",
+    url: "https://ltllhnb.xzbox.link/"
   },
   {
     name: "打飞机游戏",
