@@ -49,8 +49,8 @@ var projects = [
     name: "聊天室",
     desc: "在线聊天室，进来就能聊。",
     tags: ["聊天室", "聊天", "交流"],
-    icon: "termial",
-    color: "#22c55e",
+    icon: "compass",
+    color: "#22c5e7",
     url: "https://ltllhnb.xzbox.link/"
   },
   {
