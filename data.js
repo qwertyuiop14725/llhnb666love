@@ -49,7 +49,7 @@ var projects = [
     name: "聊天室",
     desc: "在线聊天室，进来就能聊。",
     tags: ["聊天室", "聊天", "交流"],
-    icon: "terminal",
+    icon: "termial",
     color: "#22c55e",
     url: "https://ltllhnb.xzbox.link/"
   },
