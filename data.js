@@ -1,0 +1,79 @@
+/* ============================================================
+   入口数据
+   正常只改这个文件，index.html 不用动。
+   注意：这是页面的唯一数据源，index.html 不再保留任何内置副本或兜底列表。
+        请与 index.html 放在同一目录，改完本文件刷新页面即可生效。
+
+   name  项目名
+   desc  一句话介绍
+   tags  搜索用的标签，不会直接显示
+   icon  图标名：heart / id / clock / terminal / trophy / plane / compass
+   color 图标颜色
+   url   点击打开的地址
+   ============================================================ */
+
+var projects = [
+  {
+    name: "表白墙",
+    desc: "校园表白墙，网页版入口。",
+    tags: ["校园", "表白墙"],
+    icon: "heart",
+    color: "#ff5d8f",
+    url: "https://yalingyizhong.xzbox.link/index.php"
+  },
+  {
+    name: "学生信息查询",
+    desc: "查学生信息用的小工具。",
+    tags: ["工具", "学生"],
+    icon: "id",
+    color: "#3b82f6",
+    url: "https://ylyzkh.pages.dev/"
+  },
+  {
+    name: "和她的时间",
+    desc: "和她的时间，一天一天记着。",
+    tags: ["记录", "时间"],
+    icon: "clock",
+    color: "#f97316",
+    url: "https://loveyoucyx.pages.dev/"
+  },
+  {
+    name: "黑客攻击终端",
+    desc: "电影里那种黑客终端，敲着玩。",
+    tags: ["终端", "好玩"],
+    icon: "terminal",
+    color: "#10b981",
+    url: "https://hkllhnb666.pages.dev/"
+  },
+  {
+    name: "名人堂",
+    desc: "名人堂的展示页。",
+    tags: ["展示", "名人堂"],
+    icon: "trophy",
+    color: "#f5a623",
+    url: "https://plcdatoullh.pages.dev/"
+  },
+  {
+    name: "打飞机游戏",
+    desc: "打飞机小游戏，点开就能玩。",
+    tags: ["游戏", "射击"],
+    icon: "plane",
+    color: "#8b5cf6",
+    url: "https://gamellh.pages.dev/"
+  },
+  {
+    name: "网站导航",
+    desc: "自己常用的网站，归在一起。",
+    tags: ["导航", "网站"],
+    icon: "compass",
+    color: "#06b6d4",
+    url: "https://wangzhanllh.pages.dev/"
+  }
+];
+
+/* 计时起点 / 最近整理时间，页面直接读这两个值 */
+var siteMeta = {
+  since: "2026-10-24T00:00:00+08:00",
+  sinceLabel: "2026.10.24",
+  updated: "2026.11"
+};
