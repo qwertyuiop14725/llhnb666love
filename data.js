@@ -68,6 +68,22 @@ var projects = [
     icon: "compass",
     color: "#06b6d4",
     url: "https://wangzhanllh.pages.dev/"
+  },
+  {
+    name: "宇宙时间钟",
+    desc: "展示此刻的恒星时、太阳高度、月相等天文地理信息。",
+    tags: ["时间", "天文", "地理", "时钟"],
+    icon: "clock",
+    color: "#6366f1",
+    url: "https://timellh.pages.dev/"
+  },
+  {
+    name: "娱乐病毒",
+    desc: "关不掉的整蛊病毒页面，刷新也没用。",
+    tags: ["整蛊", "娱乐", "恶搞", "病毒"],
+    icon: "terminal",
+    color: "#ef4444",
+    url: "https://bingdullh.pages.dev/"
   }
 ];
 
