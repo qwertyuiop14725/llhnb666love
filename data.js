@@ -84,6 +84,14 @@ var projects = [
     icon: "terminal",
     color: "#ef4444",
     url: "https://bingdullh.pages.dev/"
+  },
+  {
+  name: "雪迹 Cold Smoke",
+  desc: "3D 滑雪游戏，一个人一座山一直往下，低端机很难运行。",
+  tags: ["游戏", "滑雪", "3D", "低端机慎入"],
+  icon: "plane",
+  color: "#0ea5e9",
+  url: "https://3dgamellh.pages.dev/"
   }
 ];
 
