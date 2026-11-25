@@ -78,14 +78,6 @@ var projects = [
     url: "https://timellh.pages.dev/"
   },
   {
-    name: "娱乐病毒",
-    desc: "关不掉的整蛊病毒页面，刷新也没用。",
-    tags: ["整蛊", "娱乐", "恶搞", "病毒"],
-    icon: "terminal",
-    color: "#ef4444",
-    url: "https://bingdullh.pages.dev/"
-  },
-  {
   name: "雪迹 Cold Smoke",
   desc: "3D 滑雪游戏，一个人一座山一直往下，低端机很难运行。",
   tags: ["游戏", "滑雪", "3D", "低端机慎入"],
