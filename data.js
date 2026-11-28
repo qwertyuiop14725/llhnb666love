@@ -46,6 +46,14 @@ var projects = [
     url: "https://hkllhnb666.pages.dev/"
   },
   {
+    name: "主线程烤机台",
+    desc: "模拟主线程阻塞的烤机工具，调占空比让页面卡死。",
+    tags: ["工具", "烤机", "性能", "好玩"],
+    icon: "terminal",
+    color: "#f97316",
+    url: "http://hcp.j3.ink/usersadd/llhnb666/index.html"
+  },
+  {
     name: "聊天室",
     desc: "在线聊天室，进来就能聊。",
     tags: ["聊天室", "聊天", "交流"],
@@ -78,12 +86,12 @@ var projects = [
     url: "https://timellh.pages.dev/"
   },
   {
-  name: "雪迹 Cold Smoke",
-  desc: "3D 滑雪游戏，一个人一座山一直往下，低端机很难运行。",
-  tags: ["游戏", "滑雪", "3D", "低端机慎入"],
-  icon: "plane",
-  color: "#0ea5e9",
-  url: "https://3dgamellh.pages.dev/"
+    name: "雪迹 Cold Smoke",
+    desc: "3D 滑雪游戏，一个人一座山一直往下，低端机很难运行。",
+    tags: ["游戏", "滑雪", "3D", "低端机慎入"],
+    icon: "plane",
+    color: "#0ea5e9",
+    url: "https://3dgamellh.pages.dev/"
   }
 ];
 
