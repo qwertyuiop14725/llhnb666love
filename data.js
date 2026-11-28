@@ -38,6 +38,14 @@ var projects = [
     url: "https://loveyoucyx.pages.dev/"
   },
   {
+  name: "llh独家音乐",
+  desc: "llh独家音乐，云音乐热歌榜在线听。",
+  tags: ["音乐", "听歌", "热歌榜"],
+  icon: "compass",
+  color: "#ec4899",
+  url: "https://yinyuellh.pages.dev/"
+  },
+  {
     name: "黑客攻击终端",
     desc: "电影里那种黑客终端，敲着玩。",
     tags: ["终端", "好玩"],
