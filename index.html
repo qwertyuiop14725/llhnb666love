@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>llh · 页面合集</title>
   <meta name="description" content="llh 做的几个网页，放在一处。" />
+  <!-- 老内核关键补丁：Chromium 30/37、WebKit 534、X5 旧版、iOS 8 UIWebView 都不认识
+       <img referrerpolicy>，会照常带 Referer 请求图床；若图床按「空 Referer」放行，
+       老内核就会拿到 403，而现代浏览器能显示 —— 这正是「只有低版本内核加载不了图」的主因。
+       用页面级 <meta name="referrer"> 补这一层（Chrome 17+ / Android 4.x WebView 支持）。
+       ⚠️ 若你的图床反过来要求「必须带白名单 Referer」，把这行改成 content="origin"
+          或整行删除，并同时去掉两个 <img> 上的 referrerpolicy="no-referrer"。
+       注意：WebKit 534 / iOS 8 UIWebView / 老 IE 连 meta referrer 也不支持，
+          这几类内核只能靠「图片本地化」或图床白名单解决，见审查报告第九节。 -->
+  <meta name="referrer" content="no-referrer" />
 
   <!-- 按要求不做任何 DNS 预热 / 预连接：不声明 dns-prefetch、preconnect，
        不注入 x-dns-prefetch-control；域名解析只在真正请求资源时自然发生。
@@ -32,9 +41,18 @@
     /* 标记脚本可用（通用能力标记；已不再驱动任何静态兜底样式） */
     h.className = (h.className ? h.className + " " : "") + "cb-js";
 
-    /* 图片失败可见化：不再静默黑屏，控制台直接打印失败的直链 */
+    /* 图片失败可见化 + 一次本地兜底：
+       先试同仓库的本地占位图（只试一次，data-fallback-done 防循环），仍失败才打印
+       直链并切到渐变兜底。老内核 / 图床线路挂掉时至少不会一片纯黑。 */
     window.__imgFail = function (im) {
-      try { console.error("[图片加载失败] " + im.getAttribute("src")); } catch (e) {}
+      try {
+        if (!im.getAttribute("data-fallback-done")) {
+          im.setAttribute("data-fallback-done", "1");
+          var fb = im.getAttribute("data-fallback");
+          if (fb) { im.setAttribute("src", fb); return; }
+        }
+      } catch (e) {}
+      try { console.error("[图片加载失败] " + im.getAttribute("src")); } catch (e2) {}
       if ((" " + h.className + " ").indexOf(" cb-imgfail ") < 0) { h.className += " cb-imgfail"; }
     };
 
@@ -66,9 +84,12 @@
     /* vh：Android 4.3- 不支持，body 最小高度改由 JS 写入等价 px */
     if (!probe("height", "100vh")) { cls.push("cb-novh"); }
 
-    /* object-fit：Android 4.4- 不支持，改背景图 + background-size: cover 兜底 */
-    if (!(styleHas("objectFit") || styleHas("WebkitObjectFit") ||
-          styleHas("webkitObjectFit") || styleHas("OObjectFit"))) {
+    /* object-fit：Android 4.4- / WebKit 534 / X5 旧版不支持。
+       不能用「属性是否存在」判断：老内核里 style["objectFit"] 常返回空字符串 ""，
+       typeof "" !== "undefined" 会被误判为「支持」，结果既不走降级、object-fit 又不生效。
+       改用 probe() 赋值后回读，只有真能写入 cover 才算支持。 */
+    if (!(probe("objectFit", "cover") || probe("WebkitObjectFit", "cover") ||
+          probe("webkitObjectFit", "cover") || probe("OObjectFit", "cover"))) {
       cls.push("cb-noobjfit");
     }
 
@@ -213,7 +234,7 @@
       animation: ringSpin 18s linear infinite;
       will-change: transform;
     }
-    .avatar-ring::after {
+    .avatar-ring:after {
       content: "";
       position: absolute;
       top: -3px; left: 50%;
@@ -337,7 +358,7 @@
       -webkit-backdrop-filter: blur(18px) saturate(170%);
       backdrop-filter: blur(18px) saturate(170%);
     }
-    .stats-glass::before {
+    .stats-glass:before {
       content: "";
       position: absolute;
       top: 0; left: 0; right: 0;
@@ -574,7 +595,7 @@
       -webkit-transition: opacity .5s ease, -webkit-transform .35s cubic-bezier(.22,1,.36,1);
       transition: opacity .5s ease, transform .35s cubic-bezier(.22,1,.36,1);
     }
-    .menu-item::before {
+    .menu-item:before {
       content: "";
       position: absolute;
       top: 0; left: 0; right: 0;
@@ -585,7 +606,7 @@
       pointer-events: none;
       z-index: 2;
     }
-    .menu-item::after {
+    .menu-item:after {
       content: "";
       position: absolute;
       top: 0; bottom: 0; left: 0;
@@ -601,8 +622,8 @@
       z-index: 1;
       will-change: transform;
     }
-    .menu-item:nth-child(2n)::after { -webkit-animation-delay: 2.2s; animation-delay: 2.2s; }
-    .menu-item:nth-child(3n)::after { -webkit-animation-delay: 4.1s; animation-delay: 4.1s; }
+    .menu-item:nth-child(2n):after { -webkit-animation-delay: 2.2s; animation-delay: 2.2s; }
+    .menu-item:nth-child(3n):after { -webkit-animation-delay: 4.1s; animation-delay: 4.1s; }
     @-webkit-keyframes sweep {
       0% { -webkit-transform: translate3d(-220%,0,0) skewX(-14deg); transform: translate3d(-220%,0,0) skewX(-14deg); }
       55%, 100% { -webkit-transform: translate3d(320%,0,0) skewX(-14deg); transform: translate3d(320%,0,0) skewX(-14deg); }
@@ -808,7 +829,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      *, *::before, *::after {
+      *, *:before, *:after {
         -webkit-animation-duration: .001ms !important;
         animation-duration: .001ms !important;
         -webkit-animation-iteration-count: 1 !important;
@@ -852,13 +873,28 @@
       .cb-nocalc .footer-bar { left: 12px; right: 12px; }
     }
 
-    /* object-fit 降级：img 内容置空后由 background 承担显示，容器尺寸与裁切不变 */
+    /* object-fit 降级（老内核专用）：保留 <img src> 由元素自己显示，绝不改成 CSS
+       background-image。原因：① 背景图请求无法设置 referrerpolicy，图床防盗链必挂；
+       ② 把 src 换成透明 GIF 会让原请求失败并触发 onerror，被误判成「图片加载失败」；
+       ③ data: URI 在部分老 WebView 解码失败，直接显示破图图标。
+       改用 min-width/min-height + 居中变换近似 cover，零额外请求、零 JS 干预。 */
     .cb-noobjfit .bg-layer img,
     .cb-noobjfit .avatar-inner img {
-      background-repeat: no-repeat;
-      -webkit-background-size: cover;
-      background-size: cover;
+      width: auto; height: auto;
+      min-width: 100%; min-height: 100%;
+      max-width: none; max-height: none;
+      position: absolute;
+      top: 50%; left: 50%;
     }
+    .cb-noobjfit .bg-layer img {
+      -webkit-transform: translate(-50%,-50%) scale(1.14);
+      transform: translate(-50%,-50%) scale(1.14);
+    }
+    .cb-noobjfit .avatar-inner img {
+      -webkit-transform: translate(-50%,-50%);
+      transform: translate(-50%,-50%);
+    }
+    /* 极老内核连 2D transform 都没有时退化为左上裁切：图仍能显示，只是位置偏上 */
 
     /* [兼容] flex 三代并存（2009 -webkit-box → 2012 -webkit-flex → 标准）已自查：
        本页弹性项均为「固定宽兄弟 + 单一 flex:1」且带 min-width:0，不依赖
@@ -891,7 +927,7 @@
       filter: none !important;
     }
     .cb-lowfx .cursor-glow { display: none !important; }
-    .cb-lowfx .menu-item::after {
+    .cb-lowfx .menu-item:after {
       -webkit-animation: none !important;
       animation: none !important;
       display: none !important;
@@ -901,17 +937,17 @@
     .cb-minfx .avatar-ring,
     .cb-minfx .avatar-glass,
     .cb-minfx .site-title,
-    .cb-minfx .menu-item::after,
+    .cb-minfx .menu-item:after,
     .cb-hidden .avatar-ring,
     .cb-hidden .avatar-glass,
     .cb-hidden .site-title,
-    .cb-hidden .menu-item::after {
+    .cb-hidden .menu-item:after {
       -webkit-animation-play-state: paused !important;
       animation-play-state: paused !important;
     }
     /* 扫光实例去重：原 7 张卡各跑一份 infinite 伪元素动画，实测占动效开销近一半。
        保留前 3 张（恰好对应 0 / 2.2s / 4.1s 三档错峰），观感几乎不变。 */
-    .menu-item:nth-child(n+4)::after {
+    .menu-item:nth-child(n+4):after {
       -webkit-animation: none;
       animation: none;
       will-change: auto;
@@ -920,7 +956,7 @@
     /* 图床挂掉时的可见兜底：渐变背景 + 头像占位，不再是一片纯黑 */
     .cb-imgfail .bg-layer { background: linear-gradient(160deg,#4a2140 0%,#2a1220 55%,#160b18 100%); }
     .cb-imgfail .avatar-inner { background: linear-gradient(135deg,#2f6bff,#a855f7,#ff5d8f); }
-    .cb-imgfail .avatar-inner::after {
+    .cb-imgfail .avatar-inner:after {
       content: "llh";
       position: absolute;
       color: #fff;
@@ -975,9 +1011,12 @@
        头像用原第一条（...edbecc.png）。head 不再保留 rel=preload，避免两处地址不一致。
        注意：请先在自己浏览器新标签直接打开直链，确认返回的是图片（200 + image/*）再填；
        若这条线路打不开，去图床后台换一条可用线路，复制「直链」而不是预览页地址。
-       referrerpolicy 按图床规则调整：有些图床要求带 Referer，有些要求空 Referer。 -->
+       referrerpolicy 按图床规则调整：有些图床要求带 Referer，有些要求空 Referer。
+       老内核不认识该属性，靠 head 的 <meta name="referrer"> 兜底；data-fallback
+       指向同仓库本地占位图，图床挂了会自动回退（把占位图换成你自己的两张图即可）。
+       图片固定用 PNG/JPG，不要用 WebP：Android 4.0-4.2 与 iOS 13 以下无法解码。 -->
   <div class="bg-layer" aria-hidden="true">
-    <img src="https://chn.picui.cn/20623/2026/12/12/6b1cc94fbdb46.png" alt="" referrerpolicy="no-referrer" decoding="async" onerror="window.__imgFail(this)" />
+    <img src="https://chn.picui.cn/20623/2026/12/12/6b1cc94fbdb46.png" alt="" referrerpolicy="no-referrer" decoding="async" data-fallback="./images/bg.png" onerror="window.__imgFail(this)" />
   </div>
 
   <div class="bg-overlay"></div>
@@ -989,7 +1028,7 @@
     <div class="avatar-section">
       <div class="avatar-ring"></div>
       <div class="avatar-glass">
-        <div class="avatar-inner"><img src="https://chn.picui.cn/20623/2026/12/12/6b1cc94edbecc.png" alt="llh" referrerpolicy="no-referrer" decoding="async" onerror="window.__imgFail(this)" /></div>
+        <div class="avatar-inner"><img src="https://chn.picui.cn/20623/2026/12/12/6b1cc94edbecc.png" alt="llh" referrerpolicy="no-referrer" decoding="async" data-fallback="./images/avatar.png" onerror="window.__imgFail(this)" /></div>
       </div>
     </div>
 
@@ -1359,8 +1398,6 @@
        为什么改：老内核解析不了这些声明，用 JS 写入等价 px 或改背景图裁切，
        视觉终态与现代内核逐像素一致（不删减动画/阴影/背景）。
        ========================================================== */
-    var TRANSPARENT = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
-
     function compatRuntime() {
       var footers = document.getElementsByTagName("footer");
       var fb = footers.length ? footers[0] : null;
@@ -1395,27 +1432,10 @@
         compatResizers.push(fixVh);
       }
 
-      /* object-fit: cover → 背景图 + background-size: cover（同尺寸容器、同裁切位置） */
-      if (hasClass(docEl, "cb-noobjfit")) {
-        var imgs = document.getElementsByTagName("img"), i, im, src, pos, safeSrc;
-        for (i = 0; i < imgs.length; i++) {
-          im = imgs[i];
-          src = im.getAttribute("src");
-          if (!src || src === TRANSPARENT) { continue; }
-          pos = "50% 6%";
-          if (hasClass(im.parentNode, "bg-layer") || hasClass(im, "bg-img")) {
-            pos = (window.innerWidth <= 720) ? "50% 62%" : "50% 6%";
-          }
-          safeSrc = String(src).replace(/"/g, "%22").replace(/\)/g, "%29");
-          im.style.backgroundImage = 'url("' + safeSrc + '")';
-          im.style.backgroundRepeat = "no-repeat";
-          im.style.backgroundPosition = pos;
-          im.style.webkitBackgroundSize = "cover";
-          im.style.backgroundSize = "cover";
-          im.setAttribute("data-real-src", src);   /* 真图地址留给统一调度器 */
-          im.setAttribute("src", TRANSPARENT);
-        }
-      }
+      /* object-fit 降级已全部交给 CSS（见 .cb-noobjfit 规则）：这里刻意不碰 <img src>。
+         真图地址始终留在 src 上，由 <img> 元素自己加载、自己显示；配合 head 的
+         <meta name="referrer"> 与 <img referrerpolicy>，老内核与现代内核走同一条链路。 */
+      /* 因此不再需要 1×1 透明 GIF 占位，也不再需要 data-real-src 中转。 */
     }
     var compatResizers = [];
 
@@ -1573,7 +1593,7 @@
         /* P0：首屏 CSS 已内联；首屏主图立即发起（本页无 webfont，字体栈不变） */
         var imgs = document.getElementsByTagName("img"), i, src;
         for (i = 0; i < imgs.length; i++) {
-          src = imgs[i].getAttribute("data-real-src") || imgs[i].getAttribute("src");
+          src = imgs[i].getAttribute("src");
           if (!src) { continue; }
           push(src, i === 0 ? 0 : 1, "img");         /* 背景图 P0，头像 P1 */
         }
@@ -1644,15 +1664,32 @@
     var CHUNK = 12;
     var revealList = [];
 
+    /* querySelectorAll 兜底：Android 2.x / 极老 WebKit 没有 QSA，缺了它会让卡片
+       永远停在 opacity:0，看起来像「整页没加载」。按 class 手工遍历即可。 */
+    function qsa(root, sel) {
+      if (root.querySelectorAll) {
+        try { return root.querySelectorAll(sel); } catch (e) {}
+      }
+      var all = root.getElementsByTagName("*"), out = [], i, c;
+      if (sel.charAt(0) === ".") {
+        c = " " + sel.slice(1) + " ";
+        for (i = 0; i < all.length; i++) {
+          if ((" " + String(all[i].className || "") + " ").indexOf(c) >= 0) { out.push(all[i]); }
+        }
+        return out;
+      }
+      return root.getElementsByTagName(sel);
+    }
+
     function collectReveals() {
       revealList = [];
-      var all = grid.querySelectorAll(".reveal"), i;
+      var all = qsa(grid, ".reveal"), i;
       for (i = 0; i < all.length; i++) { if (!hasClass(all[i], "in")) { revealList.push(all[i]); } }
     }
 
     function afterRender(isFiltered) {
       if (isFiltered) {
-        var cards = grid.querySelectorAll(".menu-item"), i;
+        var cards = qsa(grid, ".menu-item"), i;
         for (i = 0; i < cards.length; i++) { addClass(cards[i], "in"); }
       }
       collectReveals();
