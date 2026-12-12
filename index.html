@@ -14,9 +14,9 @@
   <meta name="theme-color" content="#2a1220" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%232f6bff'/%3E%3Cstop offset='.55' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%23ff5d8f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='17' fill='%23fff' text-anchor='middle'%3El%3C/text%3E%3C/svg%3E" />
 
-  <!-- P0 关键路径：首屏主图与头像图预载；老内核忽略 rel=preload，由统一调度器 new Image() 兜底 -->
-  <link rel="preload" as="image" fetchpriority="high" href="https://chn.picui.cn/20623/2026/12/12/6b1cc94edbecc.png" />
-  <link rel="preload" as="image" fetchpriority="high" href="https://chn.picui.cn/20623/2026/12/12/6b1cc94fbdb46.png" />
+  <!-- 图片地址只在 body 的两个 <img src> 维护一份，由统一调度器按同一地址 new Image() 预载。
+       不要在 head 另写 rel=preload：两处地址一旦不一致，preload 下载的图片不会被页面使用，
+       浏览器会提示 preloaded but not used，还会白白多发起两次请求。 -->
   <script>
   /* ============================================================
      兼容补丁（集中放置，统一 cb- 前缀，不与业务 class 冲突）
@@ -31,6 +31,12 @@
 
     /* 标记脚本可用（通用能力标记；已不再驱动任何静态兜底样式） */
     h.className = (h.className ? h.className + " " : "") + "cb-js";
+
+    /* 图片失败可见化：不再静默黑屏，控制台直接打印失败的直链 */
+    window.__imgFail = function (im) {
+      try { console.error("[图片加载失败] " + im.getAttribute("src")); } catch (e) {}
+      if ((" " + h.className + " ").indexOf(" cb-imgfail ") < 0) { h.className += " cb-imgfail"; }
+    };
 
     /* 不再静默吞掉全局异常：data.js 是否加载成功必须能在控制台查证。
        页面内也不再保留任何内置数据副本，读不到就会明确显示提示。 */
@@ -911,6 +917,19 @@
       will-change: auto;
       display: none;          /* 连同合成层一起移除，而非只停动画 */
     }
+    /* 图床挂掉时的可见兜底：渐变背景 + 头像占位，不再是一片纯黑 */
+    .cb-imgfail .bg-layer { background: linear-gradient(160deg,#4a2140 0%,#2a1220 55%,#160b18 100%); }
+    .cb-imgfail .avatar-inner { background: linear-gradient(135deg,#2f6bff,#a855f7,#ff5d8f); }
+    .cb-imgfail .avatar-inner::after {
+      content: "llh";
+      position: absolute;
+      color: #fff;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 10px rgba(0,0,0,.35);
+    }
+
     /* ============================================================
        [丝滑动效 + 真低配档] full 档动效全部保留；low 档移除 GPU 回读项但保留
        头像 / 虚线环 / 标题的 transform 动画；min 档再暂停全部持续动画。
@@ -951,9 +970,14 @@
        无 will-change / 3D transform 的老内核回退为主线程动画，功能与观感不受影响；
        无 localStorage / rAF 的老内核跳过自适应，按设备画像档位运行。 -->
 
-  <!-- 背景：黄昏山景，纯 SVG，不依赖外部图片 -->
+  <!-- 背景图 / 头像：改图只改下面两个 <img src>。
+       [已对调] 两张图的顺序按需求互换：背景用原第二条（...fbdb46.png），
+       头像用原第一条（...edbecc.png）。head 不再保留 rel=preload，避免两处地址不一致。
+       注意：请先在自己浏览器新标签直接打开直链，确认返回的是图片（200 + image/*）再填；
+       若这条线路打不开，去图床后台换一条可用线路，复制「直链」而不是预览页地址。
+       referrerpolicy 按图床规则调整：有些图床要求带 Referer，有些要求空 Referer。 -->
   <div class="bg-layer" aria-hidden="true">
-    <img src="https://picui.ogmua.cn/s1/2026/11/14/6af7bb693df6a.webp" alt="" referrerpolicy="no-referrer" decoding="async" />
+    <img src="https://chn.picui.cn/20623/2026/12/12/6b1cc94fbdb46.png" alt="" referrerpolicy="no-referrer" decoding="async" onerror="window.__imgFail(this)" />
   </div>
 
   <div class="bg-overlay"></div>
@@ -965,7 +989,7 @@
     <div class="avatar-section">
       <div class="avatar-ring"></div>
       <div class="avatar-glass">
-        <div class="avatar-inner"><img src="https://picui.ogmua.cn/s1/2026/11/14/6af7bb6773885.webp" alt="llh" referrerpolicy="no-referrer" decoding="async" /></div>
+        <div class="avatar-inner"><img src="https://chn.picui.cn/20623/2026/12/12/6b1cc94edbecc.png" alt="llh" referrerpolicy="no-referrer" decoding="async" onerror="window.__imgFail(this)" /></div>
       </div>
     </div>
 
@@ -1101,8 +1125,9 @@
       try {
         if (!Object.defineProperty) { return false; }
         var opts = Object.defineProperty({}, "passive", { get: function () { ok = true; return false; } });
-        window.addEventListener("cbPassiveTest", function () {}, opts);
-        window.removeEventListener("cbPassiveTest", function () {}, opts);
+        var probeFn = function () {};
+        window.addEventListener("cbPassiveTest", probeFn, opts);
+        window.removeEventListener("cbPassiveTest", probeFn, opts);
       } catch (e) { return false; }
       return ok;
     })();
@@ -1372,7 +1397,7 @@
 
       /* object-fit: cover → 背景图 + background-size: cover（同尺寸容器、同裁切位置） */
       if (hasClass(docEl, "cb-noobjfit")) {
-        var imgs = document.getElementsByTagName("img"), i, im, src, pos;
+        var imgs = document.getElementsByTagName("img"), i, im, src, pos, safeSrc;
         for (i = 0; i < imgs.length; i++) {
           im = imgs[i];
           src = im.getAttribute("src");
@@ -1381,11 +1406,13 @@
           if (hasClass(im.parentNode, "bg-layer") || hasClass(im, "bg-img")) {
             pos = (window.innerWidth <= 720) ? "50% 62%" : "50% 6%";
           }
-          im.style.backgroundImage = 'url("' + src + '")';
+          safeSrc = String(src).replace(/"/g, "%22").replace(/\)/g, "%29");
+          im.style.backgroundImage = 'url("' + safeSrc + '")';
           im.style.backgroundRepeat = "no-repeat";
           im.style.backgroundPosition = pos;
           im.style.webkitBackgroundSize = "cover";
           im.style.backgroundSize = "cover";
+          im.setAttribute("data-real-src", src);   /* 真图地址留给统一调度器 */
           im.setAttribute("src", TRANSPARENT);
         }
       }
@@ -1393,7 +1420,7 @@
     var compatResizers = [];
 
     /* ==========================================================
-       四、七级预加载统一调度器（P0→P6）
+       四、预加载统一调度器（P0→P4 优先级队列 + P5 空闲队列；P6 预连接已停用）
        与主逻辑解耦：删掉本段后页面功能仍完整可用；异常一律静默。
        ========================================================== */
     var Preload = (function () {
@@ -1473,6 +1500,9 @@
           if (t.kind === "img") {
             im = new Image();
             live.push(im);
+            /* 与 <img referrerpolicy="no-referrer"> 保持一致，否则同一 URL 会因
+               Referer 不同被图床区别对待，也无法复用同一次缓存 */
+            try { im.referrerPolicy = "no-referrer"; } catch (eRp) {}
             im.onload = finish;
             im.onerror = finish;
             im.src = t.url;
@@ -1543,15 +1573,11 @@
         /* P0：首屏 CSS 已内联；首屏主图立即发起（本页无 webfont，字体栈不变） */
         var imgs = document.getElementsByTagName("img"), i, src;
         for (i = 0; i < imgs.length; i++) {
-          src = imgs[i].getAttribute("src");
+          src = imgs[i].getAttribute("data-real-src") || imgs[i].getAttribute("src");
           if (!src) { continue; }
           push(src, i === 0 ? 0 : 1, "img");         /* 背景图 P0，头像 P1 */
         }
-        /* P1 纪律：赋值前检查 complete && naturalWidth>0，已完成不做任何 DOM 写；
-           未完成前容器已预留固定尺寸（100%×100% / 118×118），纯 CSS 占位，杜绝 CLS */
-        for (i = 0; i < imgs.length; i++) {
-          if (imgs[i].complete && imgs[i].naturalWidth > 0) { continue; }
-        }
+        /* 容器尺寸由 CSS 预留，无需再对 img 做任何 DOM 写；原实现的空循环已移除。 */
         /* P6 预连接已按要求整体停用：不做 DNS 预热、不插入 preconnect link。 */
       }
 
