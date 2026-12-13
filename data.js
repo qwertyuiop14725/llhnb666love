@@ -14,7 +14,7 @@
 
 var projects = [
   {
-    name: "表白墙",
+    name: "表白墙(维护不可用)",
     desc: "校园表白墙，网页版入口。",
     tags: ["校园", "表白墙"],
     icon: "heart",
@@ -28,6 +28,14 @@ var projects = [
     icon: "id",
     color: "#3b82f6",
     url: "https://ylyzkh.pages.dev/"
+  },
+  {
+    name: "短视频刷刷",
+    desc: "随机刷小姐姐短视频，点开就能看。",
+    tags: ["短视频", "娱乐", "刷刷"],
+    icon: "compass",
+    color: "#ec4899",
+    url: "https://myzrx8x986.hdply.com/"
   },
   {
     name: "和她的时间",
