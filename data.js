@@ -14,14 +14,6 @@
 
 var projects = [
   {
-    name: "表白墙(维护不可用)",
-    desc: "校园表白墙，网页版入口。",
-    tags: ["校园", "表白墙"],
-    icon: "heart",
-    color: "#ff5d8f",
-    url: "https://yalingyizhong.xzbox.link/index.php"
-  },
-  {
     name: "学生信息查询",
     desc: "查学生信息用的小工具。",
     tags: ["工具", "学生"],
